@@ -372,6 +372,15 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 .mtasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .mtasks li{display:flex;gap:8px;align-items:baseline;overflow-wrap:anywhere}
 .mtasks .none{color:var(--muted)}
+.tabs a[hidden]{display:none}
+.adm-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.adm-name{background:none;border:0;padding:0;color:var(--accent);font:600 14px/1.4 var(--font-body);text-align:left;cursor:pointer;overflow-wrap:anywhere;min-width:120px}
+.adm-name:hover{text-decoration:underline}
+.adm-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.adm-people{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.adm-man{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.adm-sec{margin-top:16px}
+body[data-gate="admin"] #tab-admin{display:block!important;margin-top:24px}
 .teaminfo{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:16px}
 .teaminfo .tname{flex:1 1 240px;min-width:0}
 .teaminfo .tname h2{margin:0 0 4px;font:700 22px/1.25 var(--font-display);letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -472,7 +481,7 @@ body:not([data-gate="ok"]) .countdown{display:none}
   </section>
   <section class="box reg" id="teamgate" hidden>
     <h2>Ваша команда</h2>
-    <p>У каждой команды своё отдельное пространство: другие команды не видят ваши задачи, заезды и видео.</p>
+    <p>У каждой команды своё отдельное пространство: другие команды не видят ваши задачи, заезды и видео. Администратор сайта может посмотреть участников, задачи и баллы заездов, но не может их менять.</p>
     <div class="tg-grid">
       <form class="tg-card" id="f-join">
         <h3>Войти в команду</h3>
@@ -491,7 +500,7 @@ body:not([data-gate="ok"]) .countdown{display:none}
     </div>
     <label class="chk"><input type="checkbox" id="tg-show"> Показать пароли</label>
     <div class="reg-note" id="team-msg"></div>
-    <div class="gate-out"><button class="linkbtn" type="button" data-act="logout">Выйти из аккаунта</button></div>
+    <div class="gate-out"><button class="linkbtn" type="button" data-act="adm-gate" id="adm-gate" hidden>Все команды</button> <button class="linkbtn" type="button" data-act="logout">Выйти из аккаунта</button></div>
   </section>
   <section class="box reg" id="reg" hidden>
     <h2>Регистрация в команде</h2>
@@ -510,6 +519,7 @@ body:not([data-gate="ok"]) .countdown{display:none}
     <a href="#match" data-tab="match">Тренировка</a>
     <a href="#cv" data-tab="cv">Core Values</a>
     <a href="#team" data-tab="team">Команда <span class="count" id="cnt-team">0</span></a>
+    <a href="#admin" data-tab="admin" id="adm-tab" hidden>Все команды</a>
   </nav>
 
   <!-- ЗАДАЧИ -->
@@ -601,6 +611,12 @@ body:not([data-gate="ok"]) .countdown{display:none}
     <div class="phead"><h2 id="team-banner">Команда</h2><p>Участники, роли и пароль команды</p></div>
     <div class="box" id="team-info" style="margin-bottom:14px" hidden></div>
     <div class="team" id="team"></div>
+  </section>
+
+  <!-- АДМИНИСТРАТОР САЙТА: все команды, только просмотр -->
+  <section id="tab-admin" class="panel">
+    <div class="phead"><h2>Все команды</h2><p>Только просмотр: менять чужие данные отсюда нельзя</p></div>
+    <div id="adm"></div>
   </section>
 
   <!-- CORE VALUES -->
@@ -1102,7 +1118,7 @@ function renderTeamInfo(){
       '<form class="tpw" id="f-teampw"><input id="teampw-new" type="password" minlength="6" autocomplete="new-password" placeholder="'+(team.has_password?'Новый пароль команды':'Пароль команды, от 6 символов')+'" aria-label="Пароль команды" required>'+
       '<button class="btn'+(team.has_password?' ghost':'')+' small" type="submit">'+(team.has_password?'Сменить пароль команды':'Задать пароль команды')+'</button></form>';
   }
-  el.innerHTML='<div class="teaminfo"><div class="tname"><h2>'+esc(team.name)+'</h2><div class="tnote">'+(staff?'Чтобы позвать участника, скажите ему название команды «'+esc(team.name)+'» и пароль команды. Он создаст свой аккаунт и войдёт по ним.':'Новые участники входят в команду по её названию и паролю. Пароль знают капитан и ментор.')+'</div></div></div>'+
+  el.innerHTML='<div class="teaminfo"><div class="tname"><h2>'+esc(team.name)+'</h2><div class="tnote">'+(staff?'Чтобы позвать участника, скажите ему название команды «'+esc(team.name)+'» и пароль команды. Он создаст свой аккаунт и войдёт по ним.':'Новые участники входят в команду по её названию и паролю. Пароль знают капитан и ментор.')+' Администратор сайта может посмотреть участников, задачи и баллы заездов команды.</div></div></div>'+
     '<div class="acts">'+(staff?'<button class="btn ghost small" type="button" data-act="team-export">Скачать копию данных</button>':'')+
     '<button class="btn '+(lv?'danger':'ghost')+' small" type="button" data-act="team-leave">'+(lv?'Точно выйти из команды?':'Выйти из команды')+'</button></div>'+pw;
 }
@@ -1170,6 +1186,11 @@ document.addEventListener('click',function(e){
     if(!guardStaff())return;delArm=null;
     sb.rpc('remove_member',{p_user:id}).then(function(r){if(r.error)throw r.error;delete members[id];renderTeam();renderMe();toast('Участник убран из команды.');refreshAll()}).catch(function(e){toast('Не удалось убрать: '+rpcErr(e))});
     return}
+  if(act==='adm-open'){admOpen(id);return}
+  if(act==='adm-back'){adm.id=null;adm.team=null;adm.err='';renderAdmin();loadAdmin();return}
+  if(act==='adm-reload'){loadAdmin();return}
+  if(act==='adm-gate'){$('#teamgate').hidden=true;document.body.dataset.gate='admin';loadAdmin();return}
+  if(act==='adm-exit'){showTeamGate();return}
   if(act==='filter'){filter=b.dataset.f;renderChips();renderTasks();return}
   if(act==='play'){playId=id;renderPlayer(true);var pl=$('#player');try{pl.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){pl.scrollIntoView()}var v=pl.querySelector('video');if(v){try{var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}document.querySelectorAll('.runs tbody tr').forEach(function(tr){tr.classList.toggle('sel',tr.dataset.id===id)});return}
   if(act==='run-vid'){if(!guard())return;vidRun=id;$('#vid-file').click();return}
@@ -1439,11 +1460,67 @@ function showRecovery(){var bx=$('#pw-box');bx.hidden=false;$('#pw-head').textCo
 /* ---------- вкладки ---------- */
 function route(){
   var h=(location.hash||'#tasks').slice(1);
-  if(['tasks','match','cv','team'].indexOf(h)<0)h=(h==='log'?'match':'tasks');
+  if(['tasks','match','cv','team'].concat(siteAdmin?['admin']:[]).indexOf(h)<0)h=(h==='log'?'match':'tasks');
   document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.id==='tab-'+h)});
   document.querySelectorAll('.tabs a').forEach(function(a){if(a.dataset.tab===h){a.setAttribute('aria-current','page');try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}else a.removeAttribute('aria-current')});
 }
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',function(){route();if(siteAdmin&&location.hash==='#admin')loadAdmin()});
+
+/* ---------- администратор сайта ---------- */
+/* права проверяет база (admin.sql): эта переменная только показывает или прячет вкладку */
+var siteAdmin=false, adm={list:null,id:null,team:null,err:'',busy:false};
+async function checkAdmin(){
+  try{var r=await sb.rpc('is_site_admin');siteAdmin=!r.error&&r.data===true}catch(e){siteAdmin=false}
+  $('#adm-tab').hidden=!siteAdmin;$('#adm-gate').hidden=!siteAdmin;
+  if(siteAdmin&&location.hash==='#admin'){route();loadAdmin()}
+}
+async function loadAdmin(){
+  if(!siteAdmin)return;
+  var want=adm.id;adm.busy=true;renderAdmin();
+  try{
+    var r=want?await sb.rpc('admin_team',{p_team:want}):await sb.rpc('admin_teams');
+    if(r.error)throw r.error;
+    if(adm.id!==want)return; /* пока грузилось, открыли другое */
+    if(want)adm.team=r.data;else adm.list=r.data||[];
+    adm.err=want&&!r.data?'Этой команды больше нет.':'';
+  }catch(e){if(adm.id!==want)return;adm.err='Не удалось загрузить: '+rpcErr(e)}
+  adm.busy=false;renderAdmin();
+}
+function admOpen(id){adm.id=id;adm.team=null;adm.err='';loadAdmin();try{window.scrollTo({top:0})}catch(e){}}
+function admWhen(v){var t=typeof v==='number'?v:Date.parse(v);return t?fmtTs(t):'—'}
+function renderAdmin(){
+  var h='<div class="adm-bar"><div>'+(adm.id?'<button class="btn ghost small" type="button" data-act="adm-back">← Все команды</button>':'<span class="tnote">'+(adm.list?adm.list.length+' '+plural(adm.list.length,['команда','команды','команд'])+', сверху те, где что-то меняли недавно':'')+'</span>')+'</div><div>'+
+    (document.body.dataset.gate==='admin'?'<button class="btn ghost small" type="button" data-act="adm-exit">К входу в команду</button> ':'')+
+    '<button class="btn ghost small" type="button" data-act="adm-reload"'+(adm.busy?' disabled':'')+'>'+(adm.busy?'Загружаю…':'Обновить')+'</button></div></div>';
+  if(adm.err)h+='<div class="banner">'+esc(adm.err)+'</div>';
+  if(adm.id){if(adm.team)h+=admTeamHtml(adm.team)}
+  else if(adm.list)h+=admListHtml(adm.list);
+  $('#adm').innerHTML=h;
+}
+function admListHtml(l){
+  if(!l.length)return '<div class="box empty">Команд пока нет.</div>';
+  var n=function(v){return '<td class="num">'+(Number(v)||0)+'</td>'};
+  return '<div class="box"><div class="tablewrap"><table class="runs adm-tbl"><thead><tr><th>Команда</th><th>Капитан</th><th class="num">Люди</th><th class="num">Свободные</th><th class="num">В работе</th><th class="num">На проверке</th><th class="num">Принято</th><th class="num">Заезды</th><th class="num">Лучший</th><th>Последнее изменение</th></tr></thead><tbody>'+
+    l.map(function(t){return '<tr><td><button class="adm-name" type="button" data-act="adm-open" data-id="'+esc(t.id)+'">'+esc(t.name)+'</button></td><td>'+esc(t.captain||'—')+'</td>'+n(t.members)+n(t.todo)+n(t.doing)+n(t.review)+n(t.done)+n(t.runs)+'<td class="num">'+(t.best==null?'—':badge(Number(t.best)))+'</td><td class="dtm">'+esc(admWhen(t.last_at))+'</td></tr>'}).join('')+
+    '</tbody></table></div></div>';
+}
+function admCard(t){
+  var late=t.due&&t.status!=='done'&&t.due<todayStr(),cat=CATS[t.cat]?t.cat:'org',info=[];
+  if(t.by)info.push('Поставил(а): '+t.by+(t.createdAt?', '+fmtTs(t.createdAt):''));
+  if(t.status==='done'&&t.checkedBy)info.push('Принято: '+t.checkedBy+(t.checkedTs?', '+fmtTs(t.checkedTs):''));
+  return '<article class="card'+(t.status==='done'?' done':'')+'"><h3>'+esc(t.title)+'</h3><div class="meta"><span class="chip k-'+cat+'">'+CATS[cat]+'</span>'+ownerChip(t)+(t.due?'<span class="due'+(late?' late':'')+'">'+(late?'просрочено · ':'')+esc(fmtDue(t.due))+'</span>':'')+'</div>'+info.map(function(x){return '<div class="tnote">'+esc(x)+'</div>'}).join('')+'</article>';
+}
+function admTeamHtml(t){
+  var ms=(t.members||[]).slice().sort(function(a,b){return ROLE_ORDER.indexOf(a.role)-ROLE_ORDER.indexOf(b.role)||String(a.name).localeCompare(String(b.name))});
+  var h='<div class="box"><h2>'+esc(t.name)+'</h2><div class="adm-people">'+(ms.length?ms.map(function(m){
+      var mine=(t.tasks||[]).filter(function(x){return x.ownerId===m.id}),done=mine.filter(function(x){return x.status==='done'}).length;
+      return '<div class="adm-man">'+ownerChip({owner:m.name||'Без имени',ownerRole:m.role})+'<span class="tnote">принято '+done+', ещё делает '+(mine.length-done)+'</span></div>'}).join(''):'<span class="tnote">В команде пока никто не зарегистрировался.</span>')+'</div></div>';
+  h+='<div class="board adm-sec">'+COLS.map(function(c){
+    var l=(t.tasks||[]).filter(function(x){return x.status===c[0]}).sort(sortTasks);
+    return '<section class="col"><h2><span>'+c[1]+'</span><span>'+l.length+'</span></h2><div class="col-list">'+(l.length?l.map(admCard).join(''):'<div class="empty">Здесь пусто</div>')+'</div></section>'}).join('')+'</div>';
+  var rs=t.runs||[];
+  return h+'<div class="box adm-sec"><h2>Последние заезды</h2>'+(rs.length?'<div class="tablewrap"><table class="runs"><thead><tr><th>Дата и время</th><th>Баллы</th><th>Заметка</th></tr></thead><tbody>'+rs.map(function(r){return '<tr><td class="dtm">'+esc(admWhen(r.ts))+'</td><td>'+badge(Number(r.score))+'</td><td>'+esc(r.note||'')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="empty-sm">Заездов пока нет.</p>')+'</div>';
+}
 
 
 /* ---------- доступ к базе (Supabase) ---------- */
@@ -1522,7 +1599,7 @@ async function init(){
   else{document.body.dataset.gate='auth';showLogin()}
 }
 /* ---------- команда ---------- */
-var TEAM_ERR={no_password_yet:'Капитан ещё не задал пароль этой команды. Попросите его сделать это на вкладке «Команда».',bad_password:'Неверный пароль команды. Уточните его у капитана или ментора.',weak_password:'Пароль команды: минимум 6 символов.',no_team:'Команды с таким названием нет. Проверьте написание у капитана или создайте свою команду.',name_taken:'Команда с таким названием уже есть. Если это ваша команда, войдите в неё по паролю.',already_in_team:'Вы уже состоите в команде. Чтобы перейти в другую, сначала выйдите из текущей на вкладке «Команда».',bad_name:'Название команды: от 2 до 60 символов.',too_many_teams:'С одного аккаунта можно создать не больше 5 команд.',not_allowed:'Это может только капитан или ментор.',not_self:'Себя убрать нельзя: выйдите из команды сами.',not_signed_in:'Сначала войдите.'};
+var TEAM_ERR={no_password_yet:'Капитан ещё не задал пароль этой команды. Попросите его сделать это на вкладке «Команда».',bad_password:'Неверный пароль команды. Уточните его у капитана или ментора.',weak_password:'Пароль команды: минимум 6 символов.',no_team:'Команды с таким названием нет. Проверьте написание у капитана или создайте свою команду.',name_taken:'Команда с таким названием уже есть. Если это ваша команда, войдите в неё по паролю.',already_in_team:'Вы уже состоите в команде. Чтобы перейти в другую, сначала выйдите из текущей на вкладке «Команда».',bad_name:'Название команды: от 2 до 60 символов.',too_many_teams:'С одного аккаунта можно создать не больше 5 команд.',not_allowed:'Это может только капитан или ментор.',not_self:'Себя убрать нельзя: выйдите из команды сами.',not_signed_in:'Сначала войдите.',admin_only:'Это видит только администратор сайта.'};
 function rpcErr(e){var t=(e&&e.message)||'ошибка';for(var k in TEAM_ERR){if(t.indexOf(k)>=0)return TEAM_ERR[k]}if(/function .* does not exist|Could not find the function/i.test(t))return 'База не обновлена: администратору нужно выполнить новый schema.sql в Supabase.';return t}
 function teamMsg(t,warn){var m=$('#team-msg');m.className='reg-note'+(warn?' warn':'');m.textContent=t}
 async function loadTeam(){var r=await sb.rpc('team_info');if(r.error)throw r.error;team=r.data&&r.data.id?r.data:null;return team}
@@ -1560,6 +1637,7 @@ async function start(sess){
   uid=sess.user.id;
   try{await loadTeam()}
   catch(e){banner('Не удалось связаться с базой: '+rpcErr(e)+' Обновите страницу.');document.body.dataset.gate='auth';return}
+  checkAdmin();
   if(!team){showTeamGate();return}
   enterTeam();
 }
